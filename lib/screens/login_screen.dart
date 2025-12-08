@@ -1,8 +1,25 @@
 import 'package:flutter/material.dart';
 import 'signup_screen.dart';
+import 'dashboard_screen.dart'; // 1. Tambahkan import untuk DashboardScreen
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  // 2. Definisikan TextEditingController untuk input
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +80,7 @@ class LoginScreen extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               TextField(
+                controller: _emailController, // Hubungkan controller
                 decoration: InputDecoration(
                   hintText: "Enter your email",
                   filled: true,
@@ -85,6 +103,7 @@ class LoginScreen extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               TextField(
+                controller: _passwordController, // Hubungkan controller
                 obscureText: true,
                 decoration: InputDecoration(
                   hintText: "Enter your password",
@@ -114,7 +133,7 @@ class LoginScreen extends StatelessWidget {
 
               const SizedBox(height: 25),
 
-              // BUTTON SIGN IN
+              // BUTTON SIGN IN (Diperbarui untuk Validasi dan Navigasi)
               Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
@@ -125,7 +144,26 @@ class LoginScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(30),
                 ),
                 child: TextButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    // 3. Logika Validasi dan Navigasi
+                    if (_emailController.text.isEmpty ||
+                        _passwordController.text.isEmpty) {
+                      // Jika email atau password kosong, tampilkan notifikasi error [cite: 72, 73, 76]
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Email dan Password tidak boleh kosong'),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    } else {
+                      // Jika data terisi, lanjutkan ke dashboard [cite: 80]
+                      Navigator.pushNamedAndRemoveUntil(
+                        context,
+                        DashboardScreen.route, // Navigasi menggunakan named route
+                        (route) => false, // Hapus semua route sebelumnya
+                      );
+                    }
+                  },
                   child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Text(
